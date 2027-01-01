@@ -116,3 +116,4 @@ dialog::backdrop{background:#1a0906b8}
 @media(max-width:560px){.hero{display:flex;flex-direction:column-reverse}.hero .txt{position:static;padding:16px 16px 0}.hero svg{height:auto}#title{background:linear-gradient(transparent,#04070fd0 60%)}}
 #gate:not([hidden])~.ctl #snd{display:none}
 .ctl button[aria-pressed=true]{background:#04070fb0;border-color:#ffffff66;box-shadow:none}
+#upd{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px max(4vw,16px);background:var(--pick);font-weight:500}#upd span{flex:1 1 220px}

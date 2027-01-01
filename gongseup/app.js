@@ -1,4 +1,5 @@
 {
+  const VER = new URL(document.currentScript.src, location.href).searchParams.get('v'); // 배포할 때 붙는 버전
   const $ = s => document.querySelector(s), P = Plan, T = () => P.iso(new Date());
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const uid = k => k + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -37,6 +38,16 @@
   const pref = () => S.items.profile || { kind: 'p' }, setPref = o => put('profile', { ...pref(), ...o });
   const patch = (id, o) => { const m = { ...S.items[id], ...o }; delete m.id; put(id, m); };
   let tt; function toast(msg, undo) { const e = $('#toast'); e.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button>되돌리기</button>' : ''}`; e.classList.add('on'); if (undo) e.querySelector('button').onclick = () => { undo(); e.classList.remove('on'); render(); }; clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), undo ? 8000 : 3500); }
+
+  // 배포된 사이트에서만: 새 버전이 올라오면 알린다 (짜던 작전과 타이머는 새로고침해도 남는다)
+  let told = false;
+  async function checkUpdate() {
+    if (!VER || told || !S.opened) return;
+    try { const v = (await (await fetch('version.json', { cache: 'no-store' })).json()).version; if (!v || v === VER || told) return; } catch { return; }
+    told = true; const e = document.createElement('div'); e.id = 'upd'; e.setAttribute('role', 'status'); e.innerHTML = '<span>새 버전이 나왔습니다. 기록은 그대로 남습니다.</span><button class="go">새로고침</button><button class="later">나중에</button>';
+    e.querySelector('.go').onclick = () => location.reload(); e.querySelector('.later').onclick = () => e.remove(); $('#app').prepend(e);
+  }
+  setInterval(checkUpdate, 30 * 6e4);
 
   /* ---------- 그림: 나태함과 내 기체 ---------- */
   const rnd = i => { const x = Math.sin(i * 91.7) * 4375.5; return x - Math.floor(x); };
@@ -230,7 +241,7 @@
   const top = () => scrollTo(0, 0);
   const setD = (k, v) => { S.draft[k] = ['min', 'block'].includes(k) ? +v : v; };
   const A = {
-    launch() { Film.stop(); $('#film').hidden = true; $('#app').hidden = false; S.opened = true; if (S.ready && !S.draft && !ops().length && !logs().length) { S.draft = fresh(); S.step = 0; } render(); focus(); top(); },
+    launch() { Film.stop(); $('#film').hidden = true; $('#app').hidden = false; S.opened = true; if (S.ready && !S.draft && !ops().length && !logs().length) { S.draft = fresh(); S.step = 0; } render(); focus(); top(); checkUpdate(); },
     skip() { if (!$('#gate').hidden) { $('#gate').hidden = true; roll(); } showTitle(); Film.warp(); },
     sound(b) { sndUI(Film.Snd.toggle()); },
     play() { $('#gate').hidden = true; sndUI(Film.Snd.set(true)); roll(); }, mute() { $('#gate').hidden = true; sndUI(Film.Snd.set(false)); roll(); },
@@ -270,7 +281,7 @@
   document.addEventListener('input', e => { const x = e.target, f = x.dataset?.f; if (!f || !S.draft) return; if (x.dataset.b !== undefined) S.draft.books[+x.dataset.b][f] = x.value; else if (x.type === 'date') { if (!x.value) return; S.draft[f] = x.value; } else if (f === 'min') S.draft.min = Math.min(720, Math.max(5, +x.value || 5)); else S.draft[f] = x.value; $('#fit').innerHTML = fit().h; LS.set('draft', { d: S.draft, s: S.step }); });
   document.addEventListener('change', e => { if (S.draft && (e.target.type === 'date' || e.target.id === 'w-min')) { if (S.draft.end <= S.draft.start) S.draft.end = P.add(S.draft.start, 14); setTimeout(render); } });
   document.addEventListener('keydown', e => { if (!$('#film').hidden && e.key === 'Escape') $('#title').hidden ? A.skip() : A.launch(); });
-  let seen = T(); document.addEventListener('visibilitychange', () => { if (!document.hidden && seen !== T()) { seen = T(); S.sel = S.month = null; soft(); } }); addEventListener('online', flush);
+  let seen = T(); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); if (!document.hidden && seen !== T()) { seen = T(); S.sel = S.month = null; soft(); } }); addEventListener('online', flush);
 
   /* ---------- 오프닝 ---------- */
   let still = matchMedia('(prefers-reduced-motion:reduce)').matches;
