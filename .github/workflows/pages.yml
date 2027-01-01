@@ -1,7 +1,8 @@
 name: 사이트 배포
 on:
-  push:
-    branches: [main]
+  # 완성 전이라 자동 배포는 꺼 둔다. 공개할 때 아래 세 줄의 주석을 푼다 (CLAUDE.md 참고)
+  # push:
+  #   branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
