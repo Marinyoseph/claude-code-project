@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공습</title>
+<meta name="claude:search" content="공습(공부하는 습관): a Korean study-habit app that opens with a loud 15-second 3D space battle whose fighters and wreckage burst out of the picture frame. The person builds their own study plan by choosing goal, books, study stages, schedule and review rules, each with a suggestion, then works from a daily list with a focus timer, calendar and check-up page. Ember red and deep teal, with a burning space carrier above a blue planet. Also: study planner, 닥공, 공부 계획표, habit tracker.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="film" aria-label="오프닝 전투 장면">
+  <canvas id="cv" aria-hidden="true"></canvas>
+  <svg id="crack" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div id="flash"></div>
+  <p id="cap" aria-live="polite"></p>
+  <div id="title" hidden>
+    <h1>공습</h1>
+    <p class="sub">공부하는 습관</p>
+    <p class="cry">닥치고 공부, 닥공.</p>
+    <button class="go" data-a="launch">출격하기</button>
+  </div>
+  <div id="gate" hidden>
+    <button class="go" data-a="play">소리 켜고 공습 시작</button>
+    <button data-a="mute">소리 없이 보기</button>
+    <p>폭발음이 큽니다. 번쩍이는 장면이 있습니다.</p>
+  </div>
+  <div class="ctl"><button data-a="sound" id="snd" aria-pressed="false">소리 켜기</button><button data-a="skip" id="skip">건너뛰기</button></div>
+</section>
+
+<div id="app" hidden>
+  <header>
+    <b class="logo">공습</b>
+    <nav id="nav" aria-label="화면">
+      <button data-a="tab" data-v="today">오늘</button>
+      <button data-a="tab" data-v="plan">일정</button>
+      <button data-a="tab" data-v="check">점검</button>
+      <button data-a="tab" data-v="ops">작전</button>
+    </nav>
+    <span class="sys"><claude-comment></claude-comment><claude-share></claude-share></span>
+  </header>
+  <main id="main"></main>
+</div>
+<section id="focus" hidden aria-label="집중 타이머"></section>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="film.js"></script>
+<script src="plan.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
